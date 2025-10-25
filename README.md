@@ -223,7 +223,81 @@ async function sendMessage(sessionId, message) {
 self.model = "gpt-4"  # 또는 다른 모델
 ```
 
-## 🐛 트러블슈팅
+## � PostgreSQL 연결 방법
+
+### Docker PostgreSQL 컨테이너 연결
+
+```bash
+# 1. Docker 컨테이너 상태 확인
+docker-compose ps
+
+# 2. PostgreSQL 컨테이너 실행 (아직 실행하지 않은 경우)
+docker-compose up -d postgres_llm
+
+# 3. Docker exec를 통한 연결 (추천)
+docker-compose exec postgres_llm psql -U chatbot -d chatbot
+
+# 4. 로컬 psql 클라이언트 사용 (psql이 설치된 경우)
+psql -h localhost -p 5432 -U chatbot -d chatbot
+
+# 5. 연결 URL 사용
+psql postgresql://chatbot:chatbot@localhost:5432/chatbot
+```
+
+### 기본 PostgreSQL 명령어
+
+```sql
+-- 현재 데이터베이스 확인
+\c
+
+-- 테이블 목록 조회
+\dt
+
+-- chat_history 테이블 구조 확인
+\d chat_history
+
+-- 현재 연결 정보
+\conninfo
+
+-- 종료
+\q
+```
+
+### 채팅 데이터 조회
+
+```sql
+-- 모든 채팅 이력 조회 (최신 10개)
+SELECT * FROM chat_history ORDER BY created_at DESC LIMIT 10;
+
+-- 특정 세션의 채팅 조회
+SELECT session_id, message_type, message_content, created_at
+FROM chat_history
+WHERE session_id = 'your_session_id'
+ORDER BY created_at;
+
+-- 세션별 메시지 개수
+SELECT session_id, COUNT(*) as message_count
+FROM chat_history
+GROUP BY session_id;
+```
+
+### 연결 문제 해결
+
+```bash
+# PostgreSQL 로그 확인
+docker-compose logs postgres_llm
+
+# 실시간 로그 모니터링
+docker-compose logs -f postgres_llm
+
+# 포트 충돌 확인 (Windows)
+netstat -an | findstr :5432
+
+# 컨테이너 재시작
+docker-compose restart postgres_llm
+```
+
+## �🐛 트러블슈팅
 
 ### 1. PostgreSQL 연결 오류
 
