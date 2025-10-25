@@ -1,0 +1,56 @@
+version: "3.8"
+
+services:
+  # PostgreSQL 데이터베이스 서비스
+  postgres_llm:
+    image: postgres:15
+    container_name: postgres_chatbot
+    env_file:
+      - .env
+    environment:
+      POSTGRES_PASSWORD: chatbot
+      POSTGRES_DB: chatbot
+      POSTGRES_USER: chatbot
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"
+    volumes:
+      # 데이터 퍼시스턴스를 위한 볼륨 (선택사항)
+      - postgres_data:/var/lib/postgresql/data
+      # 초기화 SQL 스크립트 (필요시 사용)
+      # - ./postgres/initdb:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatbot -d chatbot"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - chatbot_network
+
+  # FastAPI 챗봇 애플리케이션 서비스 (선택사항 - 로컬 개발용)
+  # chatbot_app:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: chatbot_fastapi
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "8000:8000"
+  #   depends_on:
+  #     postgres_llm:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./app:/app
+  #   networks:
+  #     - chatbot_network
+
+# 볼륨 정의
+volumes:
+  postgres_data:
+    driver: local
+
+# 네트워크 정의
+networks:
+  chatbot_network:
+    driver: bridge
